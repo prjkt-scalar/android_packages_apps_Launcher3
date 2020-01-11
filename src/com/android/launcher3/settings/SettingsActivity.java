@@ -30,7 +30,9 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.LauncherApps;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -61,10 +63,14 @@ import com.android.launcher3.BuildConfig;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.LauncherFiles;
 import com.android.launcher3.R;
+import com.android.launcher3.customization.IconDatabase;
 import com.android.launcher3.display.DisplayController;
 import com.android.launcher3.display.LauncherDisplayInfo;
 import com.android.launcher3.lineage.LineageUtils;
 import com.android.launcher3.lineage.trust.TrustAppsActivity;
+import com.android.launcher3.settings.preference.IconPackPrefSetter;
+import com.android.launcher3.settings.preference.ReloadingListPreference;
+import com.android.launcher3.util.AppReloader;
 import com.android.launcher3.util.SafeCloseable;
 import com.android.launcher3.util.SettingsCache;
 import com.android.settingslib.widget.SettingsBasePreferenceFragment;
@@ -100,6 +106,8 @@ public class SettingsActivity extends FragmentActivity
     public static final String KEY_TRUST_APPS = "pref_trust_apps";
 
     private static final String KEY_SUGGESTIONS = "pref_suggestions";
+
+    private static final String KEY_ICON_PACK = "pref_icon_pack";
     private static final String SUGGESTIONS_PACKAGE = "com.google.android.as";
 
     @Override
@@ -382,11 +390,33 @@ public class SettingsActivity extends FragmentActivity
                         return true;
                     });
                     return true;
+                case KEY_ICON_PACK:
+                    ReloadingListPreference iconPack = (ReloadingListPreference) preference;
+                    iconPack.setValue(IconDatabase.getGlobal(getActivity()));
+                    iconPack.setOnReloadListener(IconPackPrefSetter::new);
+                    iconPack.setIcon(getPackageIcon(iconPack.getValue()));
+                    iconPack.setOnPreferenceChangeListener((pref, val) -> {
+                        IconDatabase.clearAll(getActivity());
+                        IconDatabase.setGlobal(getActivity(), (String) val);
+                        pref.setIcon(getPackageIcon((String) val));
+                        AppReloader.get(getActivity()).reload();
+                        return true;
+                    });
+                    return true;
                 case SHOW_HOTSEAT_QSB_KEY:
                     return launcherApps != null &&
                             launcherApps.isPackageEnabled(SEARCH_PACKAGE, myUserHandle());
             }
             return true;
+        }
+
+        private Drawable getPackageIcon(String packageName) {
+            PackageManager pm = getContext().getPackageManager();
+            try {
+                return pm.getApplicationIcon(packageName);
+            } catch (PackageManager.NameNotFoundException e) {
+                return pm.getDefaultActivityIcon();
+            }
         }
 
         @Override

@@ -28,4 +28,7 @@
 
     <!-- Use a full-screen AppDrawer for SecondaryDisplayLauncher -->
     <bool name="config_secondaryLauncherOnlyAppDrawer">false</bool>
+
+    <!-- Themed icons -->
+    <string name="drawable_factory_class" translatable="false">com.android.launcher3.icons.ThirdPartyDrawableFactory</string>
 </resources>
