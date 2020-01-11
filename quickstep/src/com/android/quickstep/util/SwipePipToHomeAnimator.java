@@ -188,11 +188,11 @@ public class SwipePipToHomeAnimator extends RectFSpringAnim {
             if (Flags.optimizePipAppIconOverlay()) {
                 mPipContentOverlay = new OptimizedPipAppIconOverlay.PipAppIconBoundsOverlay(
                         view.getContext(), mAppBounds, mDestinationBounds,
-                        new IconProvider(context).getIcon(mActivityInfo), appIconSizePx);
+                        IconProvider.INSTANCE.get(context).getIcon(mActivityInfo), appIconSizePx);
             } else {
                 mPipContentOverlay = new PipContentOverlay.PipAppIconOverlay(view.getContext(),
                         mAppBounds, mDestinationBounds,
-                        new IconProvider(context).getIcon(mActivityInfo), appIconSizePx);
+                        IconProvider.INSTANCE.get(context).getIcon(mActivityInfo), appIconSizePx);
             }
             final SurfaceControl.Transaction tx = new SurfaceControl.Transaction();
             mPipContentOverlay.attach(tx, mLeash);
