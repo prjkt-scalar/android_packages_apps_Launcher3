@@ -813,7 +813,7 @@ public class TaskbarDragController extends DragController implements
         // maybeOnDragEnd() is called after callOnDragEnd() and endDrag() where isDragging() can
         // change, we should update mIsTaskbarDragging before checking the value.
         updateIsDragging();
-        if (!isDragging()) {
+        if (mDragObject != null && !isDragging()) {
             if (mDragObject.originalView instanceof BubbleTextView originalView) {
                 originalView.setIconDisabled(false);
                 if (enableTaskbarDragAndDrop()) {
@@ -856,7 +856,7 @@ public class TaskbarDragController extends DragController implements
 
     @Override
     protected void endDrag() {
-        if (isDisallowGlobalDrag() && !mIsDropHandledByDropTarget
+        if (mDragObject != null && isDisallowGlobalDrag() && !mIsDropHandledByDropTarget
                 && mDragObject.originalView instanceof View originalView) {
             // We need to explicitly set deferDragViewCleanupPostAnimation to true here so the
             // super call doesn't remove it from the drag layer before the animation completes.
