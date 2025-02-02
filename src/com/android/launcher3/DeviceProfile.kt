@@ -659,12 +659,16 @@ data class DeviceProfile(
         val DEFAULT_SCALE: PointF = PointF(1.0f, 1.0f)
 
         @JvmStatic
-        fun calculateCellWidth(width: Int, borderSpacing: Int, countX: Int): Int =
-            (width - ((countX - 1) * borderSpacing)) / countX
+        fun calculateCellWidth(width: Int, borderSpacing: Int, countX: Int): Int {
+            val adjustedCountX = countX.coerceAtLeast(1)
+            return (width - ((adjustedCountX - 1) * borderSpacing)) / adjustedCountX
+        }
 
         @JvmStatic
-        fun calculateCellHeight(height: Int, borderSpacing: Int, countY: Int): Int =
-            (height - ((countY - 1) * borderSpacing)) / countY
+        fun calculateCellHeight(height: Int, borderSpacing: Int, countY: Int): Int {
+            val adjustedCountY = countY.coerceAtLeast(1)
+            return (height - ((adjustedCountY - 1) * borderSpacing)) / adjustedCountY
+        }
 
         /**
          * Returns whether Taskbar and Hotseat should adjust horizontally on bubble bar location
