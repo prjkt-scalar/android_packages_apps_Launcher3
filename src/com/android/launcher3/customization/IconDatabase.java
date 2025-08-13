@@ -7,6 +7,8 @@ import com.android.launcher3.BuildConfig;
 import com.android.launcher3.util.ComponentKey;
 
 public class IconDatabase {
+    public static final String KEY_ICON_PACK = "pref_icon_pack";
+
     private static final String PREF_FILE_NAME = BuildConfig.APPLICATION_ID + ".ICON_DATABASE";
     private static final String KEY_GLOBAL = "global";
     private static final String VALUE_DEFAULT = "";
