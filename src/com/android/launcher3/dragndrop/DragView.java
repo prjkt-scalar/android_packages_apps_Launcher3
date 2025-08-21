@@ -56,6 +56,7 @@ import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
 import com.android.app.animation.Interpolators;
+import com.android.launcher3.CellLayout;
 import com.android.launcher3.LauncherAnimUtils;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
@@ -167,7 +168,12 @@ public class DragView extends FrameLayout {
         if (mContent.getParent() instanceof ViewGroup vg) {
             mContentViewParent = vg;
             mContentViewInParentViewIndex = mContentViewParent.indexOfChild(mContent);
-            mContentViewParent.removeView(mContent);
+            if (mContentViewParent.getParent() != null
+                    && mContentViewParent.getParent() instanceof CellLayout parentCellLayout) {
+                parentCellLayout.removeView(mContent);
+            } else {
+                mContentViewParent.removeView(mContent);
+            }
         }
 
         // During a drag, we don't want to expose the descendants of drag view to a11y users,
