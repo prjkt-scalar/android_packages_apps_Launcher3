@@ -46,6 +46,7 @@ import com.android.launcher3.util.DaggerSingletonTracker
 import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.android.launcher3.util.Executors.SimpleThreadFactory
 import com.android.launcher3.util.PostUnlockObject
+import com.android.launcher3.util.SafeCloseable
 import com.android.launcher3.util.coroutines.DispatcherProvider
 import com.android.quickstep.task.thumbnail.data.TaskIconDataSource
 import com.android.quickstep.util.IconLabelUtil.getBadgedContentDescription
@@ -65,14 +66,14 @@ class TaskIconCache
 @Inject
 constructor(
     @ApplicationContext private val context: Context,
-    displayController: DisplayController,
+    private val displayController: DisplayController,
     private val dispatcherProvider: DispatcherProvider,
     themeManagerWrapper: PostUnlockObject<ThemeManager>,
     private val launcherIconCache: PostUnlockObject<IconCache>,
     @Ui private val uiExecutor: Executor,
     daggerSingletonTracker: DaggerSingletonTracker,
     @Named("taskDescriptionAllowlist") private val taskDescriptionAllowlist: Set<String>,
-) : TaskIconDataSource, OnSharedPreferenceChangeListener {
+) : TaskIconDataSource, OnSharedPreferenceChangeListener, SafeCloseable {
     // This bg executor executes thread-unsafe tasks like getBitmapInfoCacheEntry(), getCacheEntry()
     // and createIconFactory(), thus it must be single threaded.
     private val singleThreadedBgExecutor = TASK_IMAGE_CACHE_EXECUTOR
@@ -109,6 +110,12 @@ constructor(
         }
         daggerSingletonTracker.addCloseable(themeManagerWrapper)
         LauncherPrefs.getPrefs(context).registerOnSharedPreferenceChangeListener(this)
+        daggerSingletonTracker.addCloseable(this)
+    }
+
+    override fun close() {
+        LauncherPrefs.getPrefs(context).unregisterOnSharedPreferenceChangeListener(this)
+        clearCache()
     }
 
     private fun onDisplayInfoChanged(flags: Int) {
