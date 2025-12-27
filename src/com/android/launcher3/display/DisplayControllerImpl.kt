@@ -60,7 +60,9 @@ constructor(
     init {
         lifecycle.addCloseable(
             overlayChangeHandler.addCallback {
-                displayManager.displays.forEach { notifyConfigChange(it.displayId) }
+                displayManager.displays.forEach {
+                    notifyConfigChange(it.displayId, LauncherDisplayInfo.CHANGE_OVERLAYS)
+                }
             }
         )
 
