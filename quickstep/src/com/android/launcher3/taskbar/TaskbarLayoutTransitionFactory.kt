@@ -107,7 +107,7 @@ class TaskbarLayoutTransitionFactory(private vararg val transitionListeners: Tra
                     return if (view is TaskbarContainer && view.isGroupIconContainer) {
                         (view as ViewGroup)
                             .children
-                            .map { it.pinningTranslationX.value }
+                            .map { it.pinningTranslationX?.value ?: 0f }
                             .toList()
                             .toFloatArray()
                     } else {
@@ -243,16 +243,18 @@ class TaskbarLayoutTransitionFactory(private vararg val transitionListeners: Tra
         val TRANSLATE_X_PINNING_PROPERTY =
             object : FloatProperty<View>("translateXPinning") {
                 override fun setValue(view: View, value: Float) {
-                    if (view is Reorderable) view.pinningTranslationX.value = value
+                    view.pinningTranslationX?.value = value
                 }
 
                 override fun get(view: View): Float {
-                    return if (view is Reorderable) view.pinningTranslationX.value else 0f
+                    return view.pinningTranslationX?.value ?: 0f
                 }
             }
 
-        val View.pinningTranslationX: MultiPropertyFactory<*>.MultiProperty
+        val View.pinningTranslationX: MultiPropertyFactory<*>.MultiProperty?
             get() =
-                (this as Reorderable).translateDelegate.getTranslationX(INDEX_TASKBAR_PINNING_ANIM)
+                (this as? Reorderable)
+                    ?.translateDelegate
+                    ?.getTranslationX(INDEX_TASKBAR_PINNING_ANIM)
     }
 }
