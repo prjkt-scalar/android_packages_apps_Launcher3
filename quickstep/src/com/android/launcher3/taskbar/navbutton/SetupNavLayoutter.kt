@@ -95,6 +95,10 @@ class SetupNavLayoutter(
         mNearestTouchFrame.layoutParams = navButtonsOverallViewGroupLayoutParams
         navButtonContainer.layoutParams = navButtonsLayoutParams
 
+        if (expressiveThemeEnabled && !context.isSimpleViewEnabled) {
+            return
+        }
+
         endContextualContainer.removeAllViews()
         startContextualContainer.removeAllViews()
 
