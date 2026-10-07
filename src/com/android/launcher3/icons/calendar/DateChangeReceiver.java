@@ -11,15 +11,15 @@ import static com.android.launcher3.util.Executors.MODEL_EXECUTOR;
 import com.android.launcher3.util.ComponentKey;
 import com.android.launcher3.util.AppReloader;
 
-import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Listens for date change events and uses the IconReloader to reload all loaded calendar icons
  * when the date has changed.
  */
 public class DateChangeReceiver extends BroadcastReceiver {
-    private final Set<ComponentKey> mDynamicCalendars = new HashSet<>();
+    private final Set<ComponentKey> mDynamicCalendars = ConcurrentHashMap.newKeySet();
 
     public DateChangeReceiver(Context context) {
         super();
