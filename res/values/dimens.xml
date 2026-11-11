@@ -157,6 +157,7 @@
     <dimen name="drawer_tabs_padding">10dp</dimen>
     <dimen name="drawer_tabs_side_padding">14dp</dimen>
     <dimen name="drawer_tabs_indicator_height">2dp</dimen>
+    <dimen name="drawer_tabs_slide">32dp</dimen>
     <dimen name="all_apps_divider_height">2dp</dimen>
     <dimen name="all_apps_divider_width">128dp</dimen>
     <dimen name="all_apps_content_fade_in_offset">150dp</dimen>
