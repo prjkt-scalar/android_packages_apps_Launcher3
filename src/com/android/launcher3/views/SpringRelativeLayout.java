@@ -45,7 +45,7 @@ public class SpringRelativeLayout extends RelativeLayout {
     private static final float STRETCH_INTERPOLATION = 0.7f;
     private static final float STRETCH_FLAT = 1 - STRETCH_INTERPOLATION;
     private float mStretch;
-    private View mStretchFixedView;
+    private View[] mStretchFixedViews;
     private final Matrix mStretchFixedMatrix = new Matrix();
 
     public SpringRelativeLayout(Context context) {
@@ -100,16 +100,15 @@ public class SpringRelativeLayout extends RelativeLayout {
         }
     }
 
-    /** P404: holds [view] still while the stretch moves the rest of the content. */
-    public void setStretchFixedView(View view) {
-        if (mStretchFixedView == view) {
-            return;
+    /** P404: holds [views] still while the stretch moves the rest of the content. */
+    public void setStretchFixedViews(View[] views) {
+        if (mStretchFixedViews != null) {
+            for (View view : mStretchFixedViews) {
+                view.setAnimationMatrix(null);
+            }
         }
-        if (mStretchFixedView != null) {
-            mStretchFixedView.setAnimationMatrix(null);
-        }
-        mStretchFixedView = view;
-        applyStretchFixedView();
+        mStretchFixedViews = views;
+        applyStretchFixedViews();
     }
 
     /**
@@ -142,15 +141,20 @@ public class SpringRelativeLayout extends RelativeLayout {
         }
         if (stretch != mStretch) {
             mStretch = stretch;
-            applyStretchFixedView();
+            applyStretchFixedViews();
         }
     }
 
-    private void applyStretchFixedView() {
-        View view = mStretchFixedView;
-        if (view == null) {
+    private void applyStretchFixedViews() {
+        if (mStretchFixedViews == null) {
             return;
         }
+        for (View view : mStretchFixedViews) {
+            applyStretchFixedView(view);
+        }
+    }
+
+    private void applyStretchFixedView(View view) {
         float center = view.getTop() + view.getTranslationY() + view.getHeight() / 2f;
         float shift = getStretchSource(center) - center;
         if (shift == 0) {

@@ -28,4 +28,79 @@
 
     <!-- Use a full-screen AppDrawer for SecondaryDisplayLauncher -->
     <bool name="config_secondaryLauncherOnlyAppDrawer">false</bool>
+
+    <!-- Packages of the social tab in the app drawer, whatever category they declare -->
+    <string-array name="config_drawerSocialPackages" translatable="false">
+        <item>com.discord</item>
+        <item>com.facebook.katana</item>
+        <item>com.facebook.lite</item>
+        <item>com.facebook.orca</item>
+        <item>com.google.android.apps.messaging</item>
+        <item>com.instagram.android</item>
+        <item>com.instagram.barcelona</item>
+        <item>com.linkedin.android</item>
+        <item>com.pinterest</item>
+        <item>com.reddit.frontpage</item>
+        <item>com.snapchat.android</item>
+        <item>com.ss.android.ugc.trill</item>
+        <item>com.twitter.android</item>
+        <item>com.whatsapp</item>
+        <item>com.whatsapp.w4b</item>
+        <item>com.zhiliaoapp.musically</item>
+        <item>jp.naver.line.android</item>
+        <item>org.joinmastodon.android</item>
+        <item>org.telegram.messenger</item>
+        <item>org.telegram.messenger.web</item>
+        <item>org.thoughtcrime.securesms</item>
+        <item>org.thunderdog.challegram</item>
+        <item>xyz.blueskyweb.app</item>
+    </string-array>
+
+    <!-- Packages of the finance tab in the app drawer, whatever category they declare -->
+    <string-array name="config_drawerFinancePackages" translatable="false">
+        <item>co.id.bankbsi.superapp</item>
+        <item>com.bca</item>
+        <item>com.bca.mybca.omni.android</item>
+        <item>com.bibit.bibitid</item>
+        <item>com.binance.dev</item>
+        <item>com.bnc.finance</item>
+        <item>com.bsm.activity2</item>
+        <item>com.coinbase.android</item>
+        <item>com.gojek.gopay</item>
+        <item>com.google.android.apps.nbu.paisa.user</item>
+        <item>com.google.android.apps.walletnfcrel</item>
+        <item>com.jago.digitalBanking</item>
+        <item>com.nu.production</item>
+        <item>com.paypal.android.p2pmobile</item>
+        <item>com.phonepe.app</item>
+        <item>com.revolut.revolut</item>
+        <item>com.shopeepay.id</item>
+        <item>com.squareup.cash</item>
+        <item>com.stockbit.android</item>
+        <item>com.transferwise.android</item>
+        <item>com.venmo</item>
+        <item>id.bmri.livin</item>
+        <item>id.bni.wondr</item>
+        <item>id.co.bankbkemobile.digitalbank</item>
+        <item>id.co.bri.brimo</item>
+        <item>id.dana</item>
+        <item>net.one97.paytm</item>
+        <item>ovo.id</item>
+    </string-array>
+
+    <!-- Packages of the AI tab in the app drawer, whatever category they declare -->
+    <string-array name="config_drawerAiPackages" translatable="false">
+        <item>ai.character.app</item>
+        <item>ai.mistral.chat</item>
+        <item>ai.perplexity.app.android</item>
+        <item>ai.qwenlm.chat.android</item>
+        <item>ai.x.grok</item>
+        <item>com.anthropic.claude</item>
+        <item>com.deepseek.chat</item>
+        <item>com.facebook.stella</item>
+        <item>com.google.android.apps.bard</item>
+        <item>com.moonshot.kimichat</item>
+        <item>com.openai.chatgpt</item>
+        <item>com.poe.android</item>
+    </string-array>
 </resources>
