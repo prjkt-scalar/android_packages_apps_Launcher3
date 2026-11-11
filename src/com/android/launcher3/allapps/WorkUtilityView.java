@@ -47,6 +47,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Insettable;
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.allapps.search.AppsSearchContainerLayout;
@@ -168,6 +169,10 @@ public class WorkUtilityView extends LinearLayout implements Insettable,
                 // P404: above the glass drawer's search bar, and the gap under it.
                 bottomMargin += Math.round((AppsSearchContainerLayout.GLASS_HEIGHT_DP + 8)
                         * getResources().getDisplayMetrics().density);
+                if (LauncherPrefs.get(getContext()).get(LauncherPrefs.DRAWER_TABS)) {
+                    bottomMargin += getResources().getDimensionPixelSize(
+                            R.dimen.drawer_tabs_height);
+                }
             }
 
             if (!dp.getDeviceProperties().getDeviceConfiguration().isGestureMode()

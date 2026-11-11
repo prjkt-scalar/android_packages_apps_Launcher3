@@ -182,6 +182,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     private SearchRecyclerView mSearchRecyclerView;
     protected SearchAdapterProvider<?> mMainAdapterProvider;
     private View mBottomSheetHandleArea;
+    private DrawerTabsRowView mDrawerTabs;
 
     // P404: the drawer on the blurred wallpaper alone, its lists fading at top and bottom.
     private boolean mGlassApplied;
@@ -293,6 +294,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mBottomSheetBackground = findViewById(R.id.bottom_sheet_background);
         mBottomSheetHandleArea = findViewById(R.id.bottom_sheet_handle_area);
         mSearchRecyclerView = findViewById(R.id.search_results_list_view);
+        mDrawerTabs = findViewById(R.id.drawer_tabs);
         mFastScroller = findViewById(R.id.fast_scroller);
         mFastScroller.setPopupView(findViewById(R.id.fast_scroller_popup));
         mFastScrollLetterLayout = findViewById(R.id.scroll_letter_layout);
@@ -458,6 +460,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         // IF the MotionEvent is inside the search box or handle area, and the container keeps on
         // receiving touch input, container should move down.
         if (dragLayer.isEventOverView(mSearchContainer, ev)
+                || dragLayer.isEventOverView(mDrawerTabs, ev)
                 || dragLayer.isEventOverView(mBottomSheetHandleArea, ev)) {
             return true;
         }
@@ -512,6 +515,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         // Reset the base recycler view after transitioning home.
         updateHeaderScroll(0);
         if (exitSearch) {
+            mDrawerTabs.reset();
             // Reset the search bar and search RV after transitioning home.
             mActivityContext.getUiExecutor().getHandler().post(mSearchUiManager::resetSearch);
         }
@@ -1300,6 +1304,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
      */
     private void applyGlassLayout() {
         boolean glass = isGlassEnabled();
+        updateDrawerTabsVisibility();
         if (glass != mGlassApplied) {
             applyGlassRules(glass);
             mGlassApplied = glass;
@@ -1333,10 +1338,20 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
             contentTop = mInsets.top + glassPx(GLASS_CONTENT_TOP_DP);
             bottomZone = searchBottomMargin + searchHeight + glassPx(GLASS_BOTTOM_FADE_DP);
+            if (hasDrawerTabs()) {
+                int tabsMargin = getResources().getDimensionPixelSize(
+                        R.dimen.drawer_tabs_margin_bottom);
+                ((LayoutParams) mDrawerTabs.getLayoutParams()).bottomMargin =
+                        searchBottomMargin + searchHeight + tabsMargin;
+                bottomZone += tabsMargin + mDrawerTabs.getLayoutParams().height;
+            }
             scrollerTop += contentTop;
             // Its track already ends above the nav bar (getScrollBarMarginBottom).
             scrollerBottom = Math.max(0, searchBottomMargin + searchHeight
                     + glassPx(GLASS_SEARCH_GAP_DP) - mInsets.bottom);
+            if (hasDrawerTabs()) {
+                scrollerBottom += mDrawerTabs.getLayoutParams().height;
+            }
         }
         mHeader.setGlassInset(contentTop);
         int tabsInset = mUsingTabs
@@ -1368,6 +1383,20 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                         ? scrollerBottom : lp.bottomMargin;
             }
         }
+    }
+
+    private boolean hasDrawerTabs() {
+        return isGlassEnabled() && mDrawerTabs.hasTabs();
+    }
+
+    private void updateDrawerTabsVisibility() {
+        mDrawerTabs.setVisibility(hasDrawerTabs() && !isSearching() ? VISIBLE : GONE);
+    }
+
+    /** Shows only the apps of a drawer tab (see {@link DrawerTabs}), or all of them for null. */
+    void setDrawerTabFilter(@Nullable Predicate<ItemInfo> tabFilter) {
+        mAH.get(AdapterHolder.MAIN).mAppsList.setTabFilter(tabFilter);
+        mAH.get(AdapterHolder.WORK).mAppsList.setTabFilter(tabFilter);
     }
 
     /** Switches the layout rules, the search bar's look and what holds still for the glass. */
@@ -1410,7 +1439,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 searchBar.setGlassStyle(glass);
             }
             mSearchContainer.setWindowInsetsAnimationCallback(glass ? mGlassImeCallback : null);
-            setStretchFixedView(glass ? mSearchContainer : null);
+            setStretchFixedViews(glass ? new View[] {mSearchContainer, mDrawerTabs} : null);
         }
 
         View handle = findViewById(R.id.bottom_sheet_handle);
@@ -1513,6 +1542,13 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         float density = getResources().getDisplayMetrics().density;
         float anchor = mInsets.top + GLASS_TOP_ANCHOR_DP * density;
         float searchTop = mSearchContainer.getTop() + mSearchContainer.getTranslationY();
+        if (mDrawerTabs.getVisibility() == VISIBLE) {
+            // The tabs ride with the search bar, over the end of the fade.
+            mDrawerTabs.setTranslationY(mSearchContainer.getTranslationY());
+            float tabsTop = mDrawerTabs.getTop() + mDrawerTabs.getTranslationY();
+            return mGlassEdges.setBands(anchor, anchor + GLASS_TOP_FADE_DP * density,
+                    tabsTop - GLASS_BOTTOM_FADE_DP * density, tabsTop, searchTop);
+        }
         return mGlassEdges.setBands(anchor, anchor + GLASS_TOP_FADE_DP * density,
                 searchTop - GLASS_BOTTOM_FADE_DP * density, searchTop,
                 searchTop + mSearchContainer.getHeight());
@@ -1582,6 +1618,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             getAppsRecyclerViewContainer().setVisibility(VISIBLE);
             mHeader.setVisibility(VISIBLE);
         }
+        updateDrawerTabsVisibility();
         if (mHeader.isSetUp()) {
             mHeader.setActiveRV(getCurrentPage());
         }

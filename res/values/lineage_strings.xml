@@ -57,6 +57,18 @@
     <string name="drawer_open_keyboard_title">Swipe to start search</string>
     <string name="drawer_open_keyboard_summary">Open keyboard whenever app drawer becomes visible</string>
 
+    <!-- App drawer tabs -->
+    <string name="pref_drawer_tabs_title">App drawer tabs</string>
+    <string name="pref_drawer_tabs_summary">Sort apps by category above the search bar</string>
+    <string name="drawer_tab_all">All</string>
+    <string name="drawer_tab_social">Social</string>
+    <string name="drawer_tab_finance">Finance</string>
+    <string name="drawer_tab_ai">AI</string>
+    <string name="drawer_tab_games">Games</string>
+    <string name="drawer_tab_media">Media</string>
+    <string name="drawer_tab_tools">Tools</string>
+    <string name="drawer_tab_others">Others</string>
+
     <!-- Settings title to show Google Now at -1 screen on launcher. [CHAR LIMIT=50] -->
     <string name="title_show_google_app">Show Google app</string>
     <!-- Settings message explaining when the -1 screen is available on an LTR device. [CHAR LIMIT=100] -->
