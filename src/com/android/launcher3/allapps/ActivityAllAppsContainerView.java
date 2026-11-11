@@ -680,6 +680,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 workRecyclerView,
                 mActivityContext.getActivityComponent().getSharedAppsPool());
         setupHeader();
+        mDrawerTabs.updateSwipeRecyclerView();
 
         if (isSearchBarFloating()) {
             // Keep the scroller above the search bar.
@@ -1383,6 +1384,11 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                         ? scrollerBottom : lp.bottomMargin;
             }
         }
+    }
+
+    @Nullable
+    AllAppsRecyclerView getPersonalRecyclerView() {
+        return mAH.get(AdapterHolder.MAIN).mRecyclerView;
     }
 
     private boolean hasDrawerTabs() {
