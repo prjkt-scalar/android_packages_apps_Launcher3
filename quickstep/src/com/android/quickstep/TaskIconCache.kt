@@ -40,8 +40,10 @@ import com.android.launcher3.icons.BaseIconFactory.IconOptions
 import com.android.launcher3.icons.BitmapInfo
 import com.android.launcher3.icons.IconCache
 import com.android.launcher3.icons.cache.AppInfoCachingLogic
+import com.android.launcher3.icons.pack.IconPackManager
 import com.android.launcher3.pm.UserCache
 import com.android.launcher3.util.CancellableTask
+import com.android.launcher3.util.ComponentKey
 import com.android.launcher3.util.DaggerSingletonTracker
 import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.android.launcher3.util.Executors.SimpleThreadFactory
@@ -294,11 +296,12 @@ constructor(
         val key = task.key
 
         val user = UserHandle.of(key.userId)
+        val userInfo = UserCache.INSTANCE.get(context).getUserInfo(user)
+        val iconPackOverridesComponent =
+            IconPackManager.get(context).resolve(ComponentKey(key.component, user)) != null
 
         // Load icon
-        val userInfo = UserCache.INSTANCE.get(context).getUserInfo(user)
-
-        if (shouldUseTaskDescription(key.packageName)) {
+        if (!iconPackOverridesComponent && shouldUseTaskDescription(key.packageName)) {
             val activityInfo =
                 PackageManagerWrapper.getInstance().getActivityInfo(key.component, key.userId)
                     ?: return ic.getDefaultIcon(user)
@@ -339,7 +342,8 @@ constructor(
             }
         }
 
-        val icon = desc?.let { getIcon(it, key.userId) }
+        val icon =
+            desc?.let { if (iconPackOverridesComponent) null else getIcon(it, key.userId) }
         if (icon != null) {
             return ic.iconFactory.use {
                 it.createBadgedIconBitmap(
