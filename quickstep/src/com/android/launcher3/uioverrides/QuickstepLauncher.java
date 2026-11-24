@@ -275,6 +275,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     private PredictedContainerInfo mAllAppsPredictions;
     private HotseatPredictionController mHotseatPredictionController;
     private LauncherDepthController mDepthController;
+    private LauncherUnlockAnimationController mUnlockAnimationController;
     private QuickstepTransitionManager mAppTransitionManager;
 
     private OverviewActionsView<?> mActionsView;
@@ -710,6 +711,15 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
             recentsView.destroy();
         }
 
+        // Do not pass null as the controller: System UI's implementations treat it as non-null.
+        // Pair a no-op controller with an activity class that cannot be the current top task.
+        SystemUiProxy.INSTANCE.get(this).setLauncherUnlockAnimationController(
+                "null", LauncherUnlockAnimationController.getNoOpController());
+        if (mUnlockAnimationController != null) {
+            mUnlockAnimationController.destroy();
+            mUnlockAnimationController = null;
+        }
+
         super.onDestroy();
         if (mViewCapture != null) mViewCapture.close();
         removeBackAnimationCallback(mSplitSelectStateController.getSplitBackHandler());
@@ -854,6 +864,10 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         OverviewComponentObserver.INSTANCE.get(this)
                 .addOverviewChangeListener(mOverviewChangeListener);
         new TraceStateLoggerHelper(this).startTraceStateLogger();
+
+        mUnlockAnimationController = new LauncherUnlockAnimationController(this);
+        SystemUiProxy.INSTANCE.get(this).setLauncherUnlockAnimationController(
+                getClass().getName(), mUnlockAnimationController);
     }
 
     @Override
@@ -1736,6 +1750,9 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         super.dump(prefix, fd, writer, args);
         if (mDepthController != null) {
             mDepthController.dump(prefix, writer);
+        }
+        if (mUnlockAnimationController != null) {
+            mUnlockAnimationController.dump(prefix, writer);
         }
         RecentsView recentsView = getOverviewPanel();
         writer.println("\nQuickstepLauncher:");
