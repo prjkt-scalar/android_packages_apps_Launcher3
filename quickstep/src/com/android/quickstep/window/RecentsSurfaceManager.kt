@@ -709,6 +709,7 @@ constructor(
             AbstractFloatingView.closeAllOpenViews(this, /* animate= */ false)
             recentsView?.viewRootImpl?.touchModeChanged(true)
             surfaceRootView.visibility = View.GONE
+            SecondaryDisplayLauncher.setHiddenByRecents(displayId, false)
             if (!delegateEmbeddedWindowFocusToHost()) {
                 surfaceControlViewHost?.requestInputFocus(/* focused= */ false)
             }
