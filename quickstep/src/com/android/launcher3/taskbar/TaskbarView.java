@@ -311,6 +311,8 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
 
         mTaskbarDividerContainer = (TaskbarDividerContainer) inflate(
                 R.layout.taskbar_divider_button_container);
+        mTaskbarDividerContainer.setLayoutParams(
+                new LayoutParams(mIconTouchSize, mIconTouchSize));
 
         mTaskbarRecentsDividerContainer = (TaskbarDividerContainer) inflate(
                 R.layout.taskbar_divider_button_container);
@@ -425,7 +427,8 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
      */
     private int addStaticViews() {
         int numStaticViews = 1;
-        addView(mAllAppsButtonContainer);
+        addView(mAllAppsButtonContainer,
+                new LayoutParams(mIconTouchSize, mIconTouchSize));
 
         if (enableTaskbarRemoteApps() && mShowRemoteAppsButton) {
             addView(mRemoteAppsButtonContainer, mIsRtl ? 0 : numStaticViews);
