@@ -273,6 +273,8 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
 
         mTaskbarDividerContainer = (TaskbarDividerContainer) inflate(
                 R.layout.taskbar_divider_button_container);
+        mTaskbarDividerContainer.setLayoutParams(
+                new TaskbarLayoutParams(mIconTouchSize, mIconTouchSize));
 
         if (ENABLE_TASKBAR_OVERFLOW.isTrue()) {
             mTaskbarRecentsOverflowView = TaskbarOverflowView.inflateIcon(OverflowType.RECENTS,
@@ -361,7 +363,8 @@ public class TaskbarView extends FrameLayout implements FolderIcon.FolderIconPar
      */
     private int addStaticViews() {
         int numStaticViews = 1;
-        addView(mAllAppsButtonContainer);
+        addView(mAllAppsButtonContainer,
+                new TaskbarLayoutParams(mIconTouchSize, mIconTouchSize));
 
         if (mHotseatIconsContainer != null) {
             addView(mHotseatIconsContainer, mIsRtl ? 0 : numStaticViews);
