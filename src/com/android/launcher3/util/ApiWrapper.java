@@ -27,6 +27,9 @@ import android.content.Intent;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.ShortcutInfo;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RenderEffect;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Process;
@@ -35,6 +38,7 @@ import android.view.Display;
 import android.view.DragAndDropPermissions;
 import android.view.DragEvent;
 import android.view.SurfaceControlViewHost;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -212,6 +216,19 @@ public class ApiWrapper {
 
     /** Returns whether the display is a built-in one. */
     public boolean isInternalDisplay(@Nullable Display display) {
+        return false;
+    }
+
+    /** P404: saves a layer only for [left, top, right, bottom] (saveUnclippedLayer), or -1. */
+    public int saveUnclippedLayer(Canvas canvas, int left, int top, int right, int bottom) {
+        return -1;
+    }
+
+    /** P404: restores a layer saveUnclippedLayer saved, drawing [paint] over it first. */
+    public void restoreUnclippedLayer(Canvas canvas, int saveCount, Paint paint) { }
+
+    /** P404: applies [effect] behind [view] (setBackdropRenderEffect); false when it can't. */
+    public boolean setBackdropRenderEffect(View view, @Nullable RenderEffect effect) {
         return false;
     }
 
