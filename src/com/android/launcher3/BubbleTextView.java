@@ -86,6 +86,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import com.android.launcher3.accessibility.BaseAccessibilityDelegate;
 import com.android.launcher3.anim.AnimatedFloat;
+import com.android.launcher3.allapps.AllAppsGlassColors;
 import com.android.launcher3.apppairs.AppPairIcon;
 import com.android.launcher3.dot.DotInfo;
 import com.android.launcher3.dragndrop.DragOptions.PreDragCondition;
@@ -437,6 +438,14 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         setAccessibilityDelegate(mActivity.getAccessibilityDelegate());
 
         setContainerTextVisibility(mDisplay != DISPLAY_TASKBAR);
+
+        // P404: the glass app drawer's labels, on its tint (AllAppsGlassColors).
+        if ((mDisplay == DISPLAY_ALL_APPS || mDisplay == DISPLAY_PREDICTION_ROW
+                || mDisplay == DISPLAY_SEARCH_RESULT_APP_ROW)
+                && mActivity.getAppsView() != null
+                && mActivity.getAppsView().isGlassEnabled()) {
+            setTextColor(ColorStateList.valueOf(AllAppsGlassColors.getTextColor(context)));
+        }
     }
 
     @Override

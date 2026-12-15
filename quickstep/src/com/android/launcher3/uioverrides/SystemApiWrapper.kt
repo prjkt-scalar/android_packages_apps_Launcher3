@@ -27,7 +27,10 @@ import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RenderEffect
 import android.os.Bundle
 import android.os.IBinder
 import android.os.UserHandle
@@ -35,6 +38,7 @@ import android.view.Display
 import android.view.DragAndDropPermissions
 import android.view.DragEvent
 import android.view.SurfaceControlViewHost
+import android.view.View
 import android.widget.Toast
 import android.window.RemoteTransition
 import android.window.ScreenCapture.ScreenCaptureParams
@@ -190,4 +194,15 @@ open class SystemApiWrapper @Inject constructor(@ApplicationContext context: Con
 
     override fun isInternalDisplay(display: Display?): Boolean =
         display?.type == Display.TYPE_INTERNAL
+
+    override fun saveUnclippedLayer(canvas: Canvas, left: Int, top: Int, right: Int, bottom: Int) =
+        canvas.saveUnclippedLayer(left, top, right, bottom)
+
+    override fun restoreUnclippedLayer(canvas: Canvas, saveCount: Int, paint: Paint) =
+        canvas.restoreUnclippedLayer(saveCount, paint)
+
+    override fun setBackdropRenderEffect(view: View, effect: RenderEffect?): Boolean {
+        view.setBackdropRenderEffect(effect)
+        return true
+    }
 }
