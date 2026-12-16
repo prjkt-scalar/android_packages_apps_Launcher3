@@ -234,7 +234,7 @@ public class PrivateProfileManager extends UserProfileManager {
         Trace.beginSection("PrivateProfileManager#reset");
         // Ensure the state of the header view is what it should be before animating.
         updateView();
-        getMainRecyclerView().setChildAttachedConsumer(null);
+        AllAppsRecyclerView mainRecyclerView = getMainRecyclerView();
         int previousState = getCurrentState();
         boolean isEnabled = !mAllApps.getAppsStore()
                 .hasModelFlag(FLAG_PRIVATE_PROFILE_QUIET_MODE_ENABLED);
@@ -245,6 +245,12 @@ public class PrivateProfileManager extends UserProfileManager {
                     + ", updatedState=" + updatedState + ", isEnabled=" + isEnabled
                     + ", isRunningInTestHarness=" + Utilities.isRunningInTestHarness());
         }
+        if (mainRecyclerView == null) {
+            mIsStateTransitioning = false;
+            Trace.endSection();
+            return;
+        }
+        mainRecyclerView.setChildAttachedConsumer(null);
         mFloatingMaskView = null;
         // It's possible that previousState is 0 when reset is first called.
         mIsStateTransitioning = previousState != STATE_UNKNOWN && previousState != updatedState;
