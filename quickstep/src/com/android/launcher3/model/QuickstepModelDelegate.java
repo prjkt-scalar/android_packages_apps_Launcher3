@@ -32,6 +32,8 @@ import static com.android.launcher3.util.Executors.MODEL_EXECUTOR;
 
 import android.app.StatsManager;
 import android.app.prediction.AppPredictionContext;
+import android.app.prediction.AppPredictionManager;
+import android.app.prediction.AppTarget;
 import android.app.prediction.AppTargetEvent;
 import android.content.Context;
 import android.text.TextUtils;
@@ -66,6 +68,8 @@ import com.android.quickstep.logging.StatsLogCompatManager;
 import com.android.quickstep.util.ContextualSearchStateManager;
 import com.android.systemui.shared.system.SysUiStatsLog;
 
+import java.util.List;
+
 import javax.inject.Inject;
 import javax.inject.Named;
 
@@ -93,6 +97,12 @@ public class QuickstepModelDelegate extends ModelDelegate {
 
     private final StatsManager mStatsManager;
 
+    // Fills the all apps predictions when there is no prediction service
+    @Nullable
+    private final MostUsedApps mMostUsedApps;
+    @Nullable
+    private List<AppTarget> mMostUsedTargets;
+
     protected boolean mActive = true;
     private SafeCloseable mDisplayChangeCloseable;
 
@@ -114,6 +124,8 @@ public class QuickstepModelDelegate extends ModelDelegate {
         // instance, as there will be additional instances that may be destroyed at any time.
         mStatsManager = TextUtils.isEmpty(dbFileName)
                 ? null : context.getSystemService(StatsManager.class);
+        mMostUsedApps = context.getSystemService(AppPredictionManager.class) == null
+                ? new MostUsedApps(context) : null;
     }
 
     @Override
@@ -183,6 +195,7 @@ public class QuickstepModelDelegate extends ModelDelegate {
         }
 
         registerSnapshotLoggingCallback();
+        updateMostUsedApps();
     }
 
     private void onDisplayInfoChanged(LauncherDisplayInfo info, int flags) {
@@ -263,6 +276,24 @@ public class QuickstepModelDelegate extends ModelDelegate {
     public void validateData() {
         super.validateData();
         mAllPredictionAppsState.requestPredictionUpdate();
+        updateMostUsedApps();
+    }
+
+    private void updateMostUsedApps() {
+        if (mMostUsedApps == null || !mActive) {
+            return;
+        }
+        mModel.enqueueModelUpdateTask((taskController, dataModel, apps) -> {
+            List<AppTarget> targets =
+                    LauncherPrefs.get(mContext).get(LauncherPrefs.DRAWER_MOST_USED)
+                            ? mMostUsedApps.getTargets(apps.data, mIDP.numDatabaseAllAppsColumns)
+                            : List.of();
+            if (!targets.equals(mMostUsedTargets)) {
+                mMostUsedTargets = targets;
+                new PredictionUpdateTask(mAllPredictionAppsState, targets)
+                        .execute(taskController, dataModel, apps);
+            }
+        });
     }
 
     @WorkerThread

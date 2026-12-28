@@ -28,6 +28,9 @@ public interface FloatingHeaderRow {
 
     int getExpectedHeight();
 
+    /** Called when the drawer starts or stops showing on the blurred wallpaper alone. */
+    default void setGlass(boolean glass) {}
+
     /**
      * Returns true if the row should draw based on its current position and layout.
      */

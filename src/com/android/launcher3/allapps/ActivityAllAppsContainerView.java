@@ -186,6 +186,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
     // P404: the drawer on the blurred wallpaper alone, its lists fading at top and bottom.
     private boolean mGlassApplied;
+    private int mHeaderScroll;
     // The keyboard's height over the window's bottom, as laid out for.
     private int mGlassImeBottom;
     private final AllAppsGlassEdges mGlassEdges = new AllAppsGlassEdges();
@@ -832,6 +833,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     }
 
     protected void updateHeaderScroll(int scrolledOffset) {
+        mHeaderScroll = scrolledOffset;
         float prog = Utilities.boundToRange((float) scrolledOffset / mHeaderThreshold, 0f, 1f);
         int headerColor = getHeaderColor(prog);
         int tabsAlpha = mHeader.getPeripheralProtectionHeight(/* expectedHeight */ false) == 0 ? 0
@@ -1354,12 +1356,15 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 scrollerBottom += mDrawerTabs.getLayoutParams().height;
             }
         }
-        mHeader.setGlassInset(contentTop);
+        // The rows start where the header's own top padding would
+        int headerInset = glass && mHeader.startsWithRows()
+                ? contentTop - mHeader.getBasePaddingTop() : contentTop;
+        mHeader.setGlassInset(headerInset);
         int tabsInset = mUsingTabs
                 ? getResources().getDimensionPixelSize(R.dimen.all_apps_header_pill_height)
                         + getResources().getDimensionPixelSize(R.dimen.all_apps_tabs_margin_top)
                 : 0;
-        int rvInset = glass ? contentTop + tabsInset : 0;
+        int rvInset = glass ? headerInset + tabsInset : 0;
         int searchInset = contentTop;
         int zone = bottomZone;
         mAH.forEach(holder -> {
@@ -1407,6 +1412,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
 
     /** Switches the layout rules, the search bar's look and what holds still for the glass. */
     private void applyGlassRules(boolean glass) {
+        mHeader.setGlass(glass);
         View apps = getAppsRecyclerViewContainer();
         View search = getSearchRecyclerView();
         removeCustomRules(mHeader);
@@ -1547,15 +1553,20 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         }
         float density = getResources().getDisplayMetrics().density;
         float anchor = mInsets.top + GLASS_TOP_ANCHOR_DP * density;
+        float topFade = GLASS_TOP_FADE_DP * density;
+        if (mHeader.startsWithRows()) {
+            // The rows rest inside the fade, so it grows as they scroll into it
+            topFade = Math.min(topFade, mHeaderScroll);
+        }
         float searchTop = mSearchContainer.getTop() + mSearchContainer.getTranslationY();
         if (mDrawerTabs.getVisibility() == VISIBLE) {
             // The tabs ride with the search bar, over the end of the fade.
             mDrawerTabs.setTranslationY(mSearchContainer.getTranslationY());
             float tabsTop = mDrawerTabs.getTop() + mDrawerTabs.getTranslationY();
-            return mGlassEdges.setBands(anchor, anchor + GLASS_TOP_FADE_DP * density,
+            return mGlassEdges.setBands(anchor, anchor + topFade,
                     tabsTop - GLASS_BOTTOM_FADE_DP * density, tabsTop, searchTop);
         }
-        return mGlassEdges.setBands(anchor, anchor + GLASS_TOP_FADE_DP * density,
+        return mGlassEdges.setBands(anchor, anchor + topFade,
                 searchTop - GLASS_BOTTOM_FADE_DP * density, searchTop,
                 searchTop + mSearchContainer.getHeight());
     }

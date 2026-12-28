@@ -365,6 +365,13 @@
     <dimen name="chip_text_start_padding">10dp</dimen>
     <dimen name="chip_text_size">14sp</dimen>
 
+    <!-- Panel behind the prediction row in the glass drawer -->
+    <dimen name="prediction_panel_label_height">36dp</dimen>
+    <dimen name="prediction_panel_label_margin">14dp</dimen>
+    <dimen name="prediction_panel_label_size">13sp</dimen>
+    <dimen name="prediction_panel_radius">22dp</dimen>
+    <dimen name="prediction_panel_margin_bottom">16dp</dimen>
+
     <dimen name="all_apps_prediction_row_divider_height">17dp</dimen>
     <dimen name="all_apps_label_top_padding">16dp</dimen>
     <dimen name="all_apps_label_bottom_padding">8dp</dimen>
