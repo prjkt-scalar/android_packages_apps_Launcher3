@@ -18,8 +18,13 @@ package com.android.launcher3.appprediction;
 
 import static android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
 
+import android.app.prediction.AppPredictionManager;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -36,6 +41,7 @@ import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
+import com.android.launcher3.allapps.AllAppsGlassColors;
 import com.android.launcher3.allapps.FloatingHeaderRow;
 import com.android.launcher3.allapps.FloatingHeaderView;
 import com.android.launcher3.anim.AlphaUpdateListener;
@@ -53,6 +59,8 @@ import java.util.stream.Collectors;
 
 public class PredictionRowView<T extends Context & ActivityContext>
         extends LinearLayout implements OnDeviceProfileChangeListener, FloatingHeaderRow {
+
+    private static final int LABEL_ALPHA = 184;
 
     private final T mActivityContext;
     private int mNumPredictedAppsPerRow;
@@ -74,6 +82,10 @@ public class PredictionRowView<T extends Context & ActivityContext>
 
     private boolean mPredictionUiUpdatePaused = false;
 
+    private final Paint mLabelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final String mLabel;
+    private boolean mGlass;
+
     public PredictionRowView(@NonNull Context context) {
         this(context, null);
     }
@@ -90,6 +102,15 @@ public class PredictionRowView<T extends Context & ActivityContext>
                 R.dimen.all_apps_search_top_row_extra_height);
         mVerticalPadding = getResources().getDimensionPixelSize(
                 R.dimen.all_apps_predicted_icon_vertical_padding);
+        // Filled by MostUsedApps without a prediction service
+        mLabel = getResources().getString(
+                context.getSystemService(AppPredictionManager.class) == null
+                        ? R.string.drawer_most_used : R.string.title_app_suggestions);
+        mLabelPaint.setTypeface(Typeface.create("variable-title-small", Typeface.NORMAL));
+        mLabelPaint.setTextSize(getResources().getDimensionPixelSize(
+                R.dimen.prediction_panel_label_size));
+        mLabelPaint.setColor(AllAppsGlassColors.getTextColor(context));
+        mLabelPaint.setAlpha(LABEL_ALPHA);
         updateVisibility();
     }
 
@@ -97,7 +118,7 @@ public class PredictionRowView<T extends Context & ActivityContext>
     public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
         if (Build.VERSION.SDK_INT >= UPSIDE_DOWN_CAKE) {
-            info.setContainerTitle(mActivityContext.getString(R.string.title_app_suggestions));
+            info.setContainerTitle(mLabel);
         }
     }
 
@@ -117,6 +138,32 @@ public class PredictionRowView<T extends Context & ActivityContext>
         mParent = parent;
     }
 
+    @Override
+    public void setGlass(boolean glass) {
+        mGlass = glass;
+        if (glass) {
+            int marginBottom = getResources().getDimensionPixelSize(
+                    R.dimen.prediction_panel_margin_bottom);
+            GradientDrawable panel = new GradientDrawable();
+            panel.setColor(AllAppsGlassColors.getSurface(getContext()));
+            panel.setCornerRadius(getResources().getDimension(R.dimen.prediction_panel_radius));
+            setBackground(new InsetDrawable(panel, 0, 0, 0, marginBottom));
+            setPadding(0, getResources().getDimensionPixelSize(
+                    R.dimen.prediction_panel_label_height), 0, marginBottom);
+        } else {
+            setBackground(null);
+            setPadding(0, 0, 0, 0);
+        }
+    }
+
+    private void drawLabel(Canvas canvas) {
+        int margin = getResources().getDimensionPixelSize(R.dimen.prediction_panel_label_margin);
+        boolean isRtl = Utilities.isRtl(getResources());
+        mLabelPaint.setTextAlign(isRtl ? Paint.Align.RIGHT : Paint.Align.LEFT);
+        canvas.drawText(mLabel, isRtl ? getWidth() - margin : margin,
+                (getPaddingTop() - mLabelPaint.ascent() - mLabelPaint.descent()) / 2, mLabelPaint);
+    }
+
     private void updateVisibility() {
         setVisibility(mPredictionsEnabled ? VISIBLE : GONE);
         if (mPredictionsEnabled) {
@@ -134,6 +181,9 @@ public class PredictionRowView<T extends Context & ActivityContext>
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
+        if (mGlass) {
+            drawLabel(canvas);
+        }
         mFocusHelper.draw(canvas);
         super.dispatchDraw(canvas);
     }

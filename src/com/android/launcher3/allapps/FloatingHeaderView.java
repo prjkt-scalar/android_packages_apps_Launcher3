@@ -114,6 +114,7 @@ public class FloatingHeaderView extends LinearLayout implements
 
     // P404: reach to the drawer's top, padded, so rows scroll on under the search bar, faded.
     private int mGlassInset = 0;
+    private boolean mGlass;
 
     // This is initialized once during inflation and stays constant after that. Fixed views
     // cannot be added or removed dynamically.
@@ -297,6 +298,19 @@ public class FloatingHeaderView extends LinearLayout implements
         // No need for mMaxTranslation to be any taller now that we align below the header.
     }
 
+    void setGlass(boolean glass) {
+        mGlass = glass;
+        for (FloatingHeaderRow row : mAllRows) {
+            row.setGlass(glass);
+        }
+        onHeightUpdated();
+    }
+
+    /** Whether there are rows right below the status bar, above the A-Z list. */
+    boolean startsWithRows() {
+        return mTabsHidden && !mFloatingRowsCollapsed && mFloatingRowsHeight > 0;
+    }
+
     /** P404: reaches [inset] above its old start, its top padding grown by it, unclipped. */
     void setGlassInset(int inset) {
         if (inset == mGlassInset) {
@@ -376,11 +390,11 @@ public class FloatingHeaderView extends LinearLayout implements
             // Add back spacing that is otherwise covered by the tabs.
             clipTop += mTabsAdditionalPaddingTop;
         }
-        mRVClip.top = mGlassInset == 0 && (mTabsHidden || mFloatingRowsCollapsed) ? clipTop : 0;
+        mRVClip.top = !mGlass && (mTabsHidden || mFloatingRowsCollapsed) ? clipTop : 0;
         // The clip line, where the header's protection ends (getClipTop); with the glass inset,
         // what scrolls past it fades instead of being cut off.
         mClipTop = clipTop;
-        mHeaderClip.top = mGlassInset == 0 ? clipTop : 0;
+        mHeaderClip.top = !mGlass ? clipTop : 0;
         // clipping on a draw might cause additional redraw
         setClipBounds(mHeaderClip);
         if (mMainRV != null) {

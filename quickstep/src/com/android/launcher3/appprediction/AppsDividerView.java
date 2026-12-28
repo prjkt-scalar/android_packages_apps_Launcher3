@@ -66,6 +66,7 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
 
     private FloatingHeaderView mParent;
     private boolean mTabsHidden;
+    private boolean mGlass;
     private FloatingHeaderRow[] mRows = FloatingHeaderRow.NO_ROWS;
 
     private boolean mIsScrolledOut = false;
@@ -104,6 +105,12 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
         updateDividerType();
     }
 
+    @Override
+    public void setGlass(boolean glass) {
+        mGlass = glass;
+        updateDividerType();
+    }
+
     /** {@code true} if all apps label should be shown in place of divider. */
     public void setShowAllAppsLabel(boolean showAllAppsLabel) {
         if (mAccessibilityManager.isEnabled() && !Utilities.isRunningInTestHarness()) {
@@ -132,7 +139,7 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
 
     private void updateDividerType() {
         final DividerType dividerType;
-        if (!mTabsHidden) {
+        if (!mTabsHidden || mGlass) {
             dividerType = DividerType.NONE;
         } else {
             // Check how many sections above me.
