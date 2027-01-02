@@ -170,6 +170,21 @@ data class HotseatProfileInitialValues(
                 barBottomSpacePx = hotseatBarBottomSpace
             }
 
+            if (
+                qsbHeight == 0 &&
+                    deviceProperties.insets.bottom > 0 &&
+                    deviceProperties.deviceConfiguration.isGestureMode &&
+                    !deviceProperties.taskbarConfiguration.isTaskbarPresent &&
+                    !inv.isFixedLandscape
+            ) {
+                barBottomSpacePx =
+                    max(
+                        barBottomSpacePx,
+                        deviceProperties.insets.bottom +
+                            res.getDimensionPixelSize(R.dimen.hotseat_gesture_hint_margin),
+                    )
+            }
+
             // qsbVisualHeight is the total height of the QSB view, we leave some space at the top
             // and bottom for shadows, similar to the icon shadows.
             // This (2 * hotseatQsbShadowHeight) is to account for the top space and the bottom.
